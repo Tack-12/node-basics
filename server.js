@@ -1,34 +1,23 @@
-const http = require('node:http');
 const fs = require('node:fs');
+const path = require('node:path');
+const express = require('express');
 
-const contact_me = fs.readFileSync("./contact-me.html");
-const about = fs.readFileSync("./about.html");
-const error_page = fs.readFileSync("./404.html");
-const index = fs.readFileSync("./index.html");
+const app = express();
 
+app.get('/', (req, res) => {
+    res.status(200).sendFile(path.join(__dirname, "index.html"));
+});
 
-const server = http.createServer((req, res) => {
-    res.setHeader( 'Content-Type', 'text/html' );
-    
-    switch (req.url){
-        case "/contact-me":
-            res.writeHead(200);
-            res.end(contact_me);
-            break;
-        case "/about":
-            res.writeHead(200);
-            res.end(about);
-            break;
-        case "/":
-            res.writeHead(200);
-            res.end(index);
-            break;
-        default:
-            res.writeHead(404);
-            res.end(error_page);
-            break;
-    }
-})
+app.get('/contact-me', (req, res) => {
+    res.status(200).sendFile(path.join(__dirname, 'contact-me.html'));
+});
 
+app.get('/about', (req, res) => {
+    res.status(200).sendFile( path.join(__dirname, 'about.html'));
+});
 
-server.listen(8080);
+app.use((req, res) => {
+    res.status(404).sendFile( path.join(__dirname, '404.html'));
+});
+
+app.listen(8080);
